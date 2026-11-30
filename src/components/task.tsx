@@ -7,7 +7,6 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { formatDistance } from "date-fns";
-import CustomBadge from "./custom-badge";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 
@@ -21,8 +20,8 @@ interface TaskProps {
 export default function Task(props: TaskProps) {
   const { task, onDelete, onToggleCheck, onEdit } = props;
   const disabled = !canEdit(task);
-  function getDateFromNow(date?: Date): string {
-    if (!date) return "";
+  function getDateFromNow(date: number | null): string {
+    if (!date || date === null) return "";
 
     return formatDistance(date, new Date(), {
       addSuffix: true,
@@ -33,9 +32,9 @@ export default function Task(props: TaskProps) {
       className={`${task.completed ? "opacity-30" : "opacity-100"}  transition-all space-y-1.5
       overflow-hidden rounded-xl  border border-input px-1.5 py-2 `}
     >
-      <div className="block">
+      {/* <div className="block">
         <CustomBadge type="Done">Done</CustomBadge>
-      </div>
+      </div> */}
       <div
         className={`flex gap-1.5 items-start justify-between 
       `}
@@ -72,7 +71,7 @@ export default function Task(props: TaskProps) {
               ))}
             </div>
             <span className="text-gray-400 font-light italic text-xs">
-              {getDateFromNow(task.createdAt)}
+              {getDateFromNow(task.createdDate)}
             </span>
           </div>
         </div>

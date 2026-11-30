@@ -1,3 +1,4 @@
+import { isAfter } from "date-fns";
 import type { Tag } from "./Tag.model";
 
 export interface ITask {
@@ -7,22 +8,25 @@ export interface ITask {
   // v2
   tags: Tag[];
   content: string;
-  createdAt: Date;
-
-  //v3
-  status?: string;
+  createdDate: number | null;
+  endDate: number | null;
 }
-export interface TaskUpdatePayload extends Pick<ITask, "tags" | "title"> {}
+export interface TaskUpdatePayload extends Pick<
+  ITask,
+  "tags" | "title" | "content" | "createdDate" | "endDate"
+> {}
 
 export function create(task: ITask): ITask | null {
   if (!isValidTaskName(task.title)) return null;
+  if (!isValidTaskDate(task.createdDate, task.endDate)) return null;
   return {
     id: task.id,
     title: task.title.trim(),
     completed: task.completed,
     tags: task.tags,
     content: task.content,
-    createdAt: task.createdAt,
+    createdDate: task.createdDate || null,
+    endDate: task.endDate || null,
   };
 }
 
@@ -55,6 +59,14 @@ export function isValidTaskName(name: string): boolean {
   return true;
 }
 
+export function isValidTaskDate(
+  createdDate: number | null,
+  endDate: number | null,
+) {
+  if (createdDate === null || endDate === null) return false;
+  return isAfter(endDate, createdDate);
+}
+
 export function editTask(
   id: string,
   tasks: ITask[],
@@ -68,3 +80,14 @@ export function editTask(
   );
 }
 export const canEdit = (task: ITask) => !task.completed;
+
+interface TaskQuerySearch {
+  keyword: string;
+}
+
+export function filterTasks(tasks: ITask[], query: TaskQuerySearch) {
+  const keyword = query.keyword.trim().toLowerCase();
+  return tasks.filter((t) => {
+    return keyword === "" || t.title.toLowerCase().includes(keyword);
+  });
+}

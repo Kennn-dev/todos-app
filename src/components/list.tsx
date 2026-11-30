@@ -18,9 +18,10 @@ export default function List(props: ListProps) {
   const isEditMode = mode.type === "edit";
 
   const handleSubmit = (payload: TaskUpdatePayload) => {
+    console.log(payload);
     let result: boolean = false;
     if (isCreateMode) {
-      result = addTask(payload.title, payload.tags);
+      result = addTask(payload);
     }
 
     if (isEditMode) {
@@ -41,18 +42,18 @@ export default function List(props: ListProps) {
   };
 
   const getInitialValue = (id: string | null): TaskUpdatePayload => {
-    const _default = {
+    const _default: TaskUpdatePayload = {
       tags: [],
       title: "",
+      content: "",
+      createdDate: null,
+      endDate: null,
     };
     if (id === null) return _default;
     const task = getTaskById(id);
     if (!task) return _default;
 
-    return {
-      tags: task?.tags,
-      title: task?.title,
-    };
+    return task;
   };
 
   const selected = (id: string) => mode?.type === "edit" && mode.id === id;

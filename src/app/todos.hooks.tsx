@@ -1,4 +1,3 @@
-import type { Tag } from "@/models/Tag.model";
 import {
   create,
   deleteTask,
@@ -13,13 +12,14 @@ import { useState } from "react";
 export function useTodos() {
   const [tasks, setTasks] = useState<ITask[]>([]);
 
-  const addTask = (title: string, tags: Tag[] = []): boolean => {
+  const addTask = (task: TaskUpdatePayload): boolean => {
     const newTask = create({
-      title,
-      tags,
+      title: task.title,
+      tags: task.tags,
       completed: false,
-      content: "",
-      createdAt: new Date(),
+      content: task.content,
+      createdDate: task.createdDate,
+      endDate: task.endDate,
       id: uuid(),
     });
     if (newTask === null) return false;

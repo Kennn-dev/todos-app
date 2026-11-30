@@ -1,4 +1,4 @@
-import List from "@/components/list";
+import Main from "@/components/main-page";
 import {
   Card,
   CardContent,
@@ -14,10 +14,9 @@ export default function App() {
         <CardHeader>
           <CardTitle className="text-3xl">Todos App</CardTitle>
           <CardDescription>Write down your targets 🎯</CardDescription>
-          {/* <CardAction>Card Action</CardAction> */}
         </CardHeader>
         <CardContent>
-          <List />
+          <Main />
         </CardContent>
       </Card>
     </div>
