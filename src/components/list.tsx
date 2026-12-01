@@ -1,16 +1,31 @@
 import { useTodos } from "@/app/todos.hooks";
-import type { TaskUpdatePayload } from "@/models/Task.model";
-import { useState } from "react";
+import { type TaskUpdatePayload } from "@/models/Task.model";
+import { FileExportIcon, FileImportIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { useRef, useState } from "react";
+import CustomEmpty from "./empty";
 import FormDrawer from "./form-drawer";
 import Task from "./task";
 import { Button } from "./ui/button";
+import { Card } from "./ui/card";
+import { DropdownMenu, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import { Input } from "./ui/input";
 
 export type Mode = { type: "create" } | { type: "edit"; id: string };
 interface ListProps {}
 export default function List(props: ListProps) {
-  const { addTask, tasks, deleteTask, toggleTask, getTaskById, saveTask } =
-    useTodos();
+  const {
+    addTask,
+    tasks,
+    deleteTask,
+    toggleTask,
+    getTaskById,
+    saveTask,
 
+    exportTasks,
+    importTasks,
+  } = useTodos();
+  const ref = useRef(null);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>({ type: "create" });
 
@@ -56,11 +71,62 @@ export default function List(props: ListProps) {
     return task;
   };
 
-  const selected = (id: string) => mode?.type === "edit" && mode.id === id;
+  const handleInputChange = (e: any) => {
+    e.preventDefault();
+    importTasks(e.target.files as File[]);
+  };
+
+  const selected = (id: string | null) =>
+    mode?.type === "edit" && mode.id === id;
   const formValue = getInitialValue(isCreateMode ? null : mode.id);
+
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
+      <div className="text-right space-x-1.5">
+        <Input
+          accept=".txt"
+          ref={ref}
+          className="invisible"
+          id="import-file"
+          type="file"
+          onChange={handleInputChange}
+        />
+        <Button
+          variant={"outline"}
+          onClick={() => (ref.current as any).click()}
+        >
+          <HugeiconsIcon icon={FileImportIcon} color="currentColor" />
+          <span>Import</span>
+        </Button>
+        {/*  */}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button variant={"outline"}>
+                <HugeiconsIcon icon={FileExportIcon} color="currentColor" />
+                <span>Export</span>
+              </Button>
+            }
+          ></DropdownMenuTrigger>
+          {/* <DropdownMenuContent>
+            <DropdownMenuGroup>
+              <DropdownMenuItem onClick={() => exportTasks(tasks, "text")}>
+                To text (*.txt)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportTasks(tasks, "json")}>
+                To JSON (*.json)
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent> */}
+        </DropdownMenu>
+        {/*  */}
+      </div>
+      <div className="flex flex-col gap-3">
+        {!tasks.length && (
+          <Card>
+            <CustomEmpty />
+          </Card>
+        )}
         {tasks.map((task) => (
           <Task
             key={task.id}

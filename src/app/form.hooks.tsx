@@ -1,7 +1,6 @@
-import type { Tag } from "@/models/Tag.model";
 import type { TaskUpdatePayload } from "@/models/Task.model";
 import { useForm } from "@tanstack/react-form";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 interface TaskFormActions {
   create(data: TaskUpdatePayload): boolean;
   update(id: string, data: TaskUpdatePayload): boolean;
@@ -16,37 +15,23 @@ export default function useTodoForm(
       content: "",
       createdDate: null,
       endDate: null,
+      tags: [],
     } as TaskUpdatePayload,
     validators: {},
     onSubmit(props) {
       onSubmit(props.value);
     },
   });
-  const [text, setText] = useState<string>(initialValues.title);
-  const [tags, setTags] = useState<Tag[]>(initialValues.tags);
 
-  function initForm(data: TaskUpdatePayload) {
-    setTags(data.tags);
-    setText(data.title);
-  }
+  function initForm(data: TaskUpdatePayload) {}
 
   function reset() {
-    setText(""); //
-    setTags([]); //
     // setMode({ type: "create" });
   }
 
-  useEffect(() => {
-    setTags(initialValues.tags);
-    setText(initialValues.title);
-  }, [initialValues]);
+  useEffect(() => {}, [initialValues]);
 
   return {
-    text,
-    setTags,
-    setText,
-    tags,
-
     reset,
     initForm,
 

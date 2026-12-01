@@ -1,32 +1,28 @@
-import { canEdit, type ITask } from "@/models/Task.model";
+import type Task from "@/models/TaskV2.model";
+import { DATE_FORMAT } from "@/utils";
 import {
+  CalendarIcon,
   CircleCheckIcon,
   CircleIcon,
   EditIcon,
   TrashIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { formatDistance } from "date-fns";
+import { format } from "date-fns";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 
 interface TaskProps {
-  task: ITask;
-  onToggleCheck(id: string): void;
-  onDelete(id: string): void;
-  onEdit(id: string): void;
+  task: Task;
+  onToggleCheck(id: string | null): void;
+  onDelete(id: string | null): void;
+  onEdit(id: string | null): void;
   selected: boolean;
 }
-export default function Task(props: TaskProps) {
+export default function TaskItem(props: TaskProps) {
   const { task, onDelete, onToggleCheck, onEdit } = props;
-  const disabled = !canEdit(task);
-  function getDateFromNow(date: number | null): string {
-    if (!date || date === null) return "";
+  const disabled = !task.canEdit();
 
-    return formatDistance(date, new Date(), {
-      addSuffix: true,
-    });
-  }
   return (
     <div
       className={`${task.completed ? "opacity-30" : "opacity-100"}  transition-all space-y-1.5
@@ -70,9 +66,17 @@ export default function Task(props: TaskProps) {
                 </Badge>
               ))}
             </div>
-            <span className="text-gray-400 font-light italic text-xs">
-              {getDateFromNow(task.createdDate)}
-            </span>
+
+            <div className="text-gray-400 font-light italic text-xs flex gap-1 items-center">
+              <HugeiconsIcon
+                icon={CalendarIcon}
+                size={12}
+                color="currentColor"
+              />
+              {task.createdDate && (
+                <span>{format(task.createdDate?.toString(), DATE_FORMAT)}</span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -99,7 +103,7 @@ export default function Task(props: TaskProps) {
             <HugeiconsIcon
               icon={TrashIcon}
               size={24}
-              color="currentColor"
+              color="red"
               strokeWidth={1.5}
             />
           </Button>
