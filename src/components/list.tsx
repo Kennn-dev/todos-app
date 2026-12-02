@@ -1,8 +1,10 @@
 import { useTodos } from "@/app/todos.hooks";
+import type { ISearchQuery } from "@/models/Search.model";
+import SearchQuery from "@/models/Search.model";
 import type { TaskUpdatePayload } from "@/models/Task.model";
 import { FileExportIcon, FileImportIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import CustomEmpty from "./empty";
 import FormDrawer from "./form-drawer";
 import Task from "./task";
@@ -18,8 +20,12 @@ import {
 import { Input } from "./ui/input";
 
 export type Mode = { type: "create" } | { type: "edit"; id: string };
-interface ListProps {}
+interface ListProps {
+  query: ISearchQuery;
+}
 export default function List(props: ListProps) {
+  const { query } = props;
+  console.log(query);
   const {
     addTask,
     tasks,
@@ -27,6 +33,7 @@ export default function List(props: ListProps) {
     toggleTask,
     getFormValue,
     editTask,
+    filterTasks,
 
     exportTasks,
     importTasks,
@@ -85,6 +92,11 @@ export default function List(props: ListProps) {
   const selected = (id: string | null) =>
     mode?.type === "edit" && mode.id === id;
   const formValue = getInitialValue(isCreateMode ? null : mode.id);
+  const dataByQuery = useMemo(() => {
+    const qs = SearchQuery.create(query);
+    return filterTasks(qs);
+  }, [query, filterTasks]);
+  console.log("dataBYQuery", dataByQuery);
 
   return (
     <div className="flex flex-col gap-5">
@@ -128,12 +140,12 @@ export default function List(props: ListProps) {
         {/*  */}
       </div>
       <div className="flex flex-col gap-3">
-        {!tasks.length && (
+        {!dataByQuery.length && (
           <Card>
             <CustomEmpty />
           </Card>
         )}
-        {tasks.map((task) => (
+        {dataByQuery.map((task) => (
           <Task
             key={task.id}
             task={task}

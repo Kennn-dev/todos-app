@@ -1,5 +1,5 @@
-import type { StatusType } from "./custom-badge";
-import CustomBadge from "./custom-badge";
+import type { ComboboxRoot } from "@base-ui/react";
+
 import {
   Combobox,
   ComboboxContent,
@@ -9,43 +9,28 @@ import {
   ComboboxList,
 } from "./ui/combobox";
 
-export interface BadgeOption {
+export interface Option<T = any> {
   label: string;
-  value: StatusType;
+  value: T;
 }
-interface BadgeComboboxProps {}
-export default function BadgeCombobox(props: BadgeComboboxProps) {
-  const options: BadgeOption[] = [
-    {
-      label: "Done",
-      value: "Done",
-    },
-    {
-      label: "Canceled",
-      value: "Canceled",
-    },
-    {
-      label: "In Progress",
-      value: "In Progress",
-    },
-    {
-      label: "New",
-      value: "New",
-    },
-  ];
+interface CustomComboboxProps {
+  items: Option[];
+  onChange?: (
+    value: Option | null,
+    eventDetails: ComboboxRoot.ChangeEventDetails,
+  ) => void;
+}
+export default function CustomCombobox(props: CustomComboboxProps) {
+  const { items, onChange } = props;
   return (
-    <Combobox<BadgeOption>
-      virtualized
-      items={options}
-      itemToStringValue={(option) => option.label}
-    >
-      <ComboboxInput placeholder="Select a framework" />
+    <Combobox virtualized items={items} onValueChange={onChange}>
+      <ComboboxInput showClear placeholder="Select a framework" />
       <ComboboxContent>
         <ComboboxEmpty>No items found.</ComboboxEmpty>
         <ComboboxList>
-          {(option: BadgeOption) => (
-            <ComboboxItem key={option.value} value={option}>
-              <CustomBadge type={option.value}>{option.label}</CustomBadge>
+          {(option: Option, index) => (
+            <ComboboxItem key={index} value={option}>
+              {option.label}
             </ComboboxItem>
           )}
         </ComboboxList>

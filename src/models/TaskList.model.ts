@@ -1,8 +1,4 @@
-import type {
-  ExportType,
-  TaskQuerySearch,
-  TaskUpdatePayload,
-} from "./Task.model";
+import type { ExportType, TaskUpdatePayload } from "./Task.model";
 import Task from "./Task.model";
 
 export default class TaskList {
@@ -58,14 +54,6 @@ export default class TaskList {
 
   deleteTask(id: string): TaskList {
     return new TaskList(this.tasks.filter((t) => t.id !== id));
-  }
-
-  private filterTasks(query: TaskQuerySearch): TaskList {
-    const keyword = query.keyword.trim().toLowerCase();
-    if (keyword === "") return this;
-    return new TaskList(
-      this.tasks.filter((t) => t.title?.toLowerCase().includes(keyword)),
-    );
   }
 
   toggleComplete(id: string): TaskList {

@@ -1,3 +1,4 @@
+import type SearchQuery from "@/models/Search.model";
 import type { ExportType, TaskUpdatePayload } from "@/models/Task.model";
 import Task from "@/models/Task.model";
 import TaskList from "@/models/TaskList.model";
@@ -86,6 +87,10 @@ export function useTodos() {
     reader.readAsText(files[0]);
   };
 
+  const filterTasks = (query: SearchQuery) => {
+    const list = taskList.get().filter((task) => !!query.isMatch(task));
+    return list;
+  };
   return {
     tasks: taskList.get(),
     addTask,
@@ -93,6 +98,7 @@ export function useTodos() {
     deleteTask: deleteTodo,
     getFormValue,
     editTask,
+    filterTasks,
 
     exportTasks,
     importTasks,
