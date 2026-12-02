@@ -3,12 +3,7 @@ import type {
   TaskQuerySearch,
   TaskUpdatePayload,
 } from "./Task.model";
-import type { ITask } from "./TaskV2.model";
-import Task from "./TaskV2.model";
-
-interface ITaskList {
-  tasks: ITask[];
-}
+import Task from "./Task.model";
 
 export default class TaskList {
   tasks: Task[] = [];
@@ -53,8 +48,8 @@ export default class TaskList {
     )
       return this;
 
-    taskToEdit.setTitle(task.title);
-    taskToEdit.setContent(task.content);
+    taskToEdit.setTitle(task.title!);
+    taskToEdit.setContent(task.content!);
     taskToEdit.setTags(task.tags);
     taskToEdit.setDates(task.createdDate, task.endDate);
 
@@ -86,6 +81,7 @@ export default class TaskList {
   exportToTextFormat(): string {
     let str = Task.getColumnHeader();
     this.tasks.forEach((t) => {
+      console.log(t);
       const _str = t.getTextFormat();
       str += "\n";
       str += _str;
@@ -95,7 +91,7 @@ export default class TaskList {
   }
 
   mappingToJSON(): string {
-    const tasks = this.tasks.map((t) => t.getJSONFormat());
+    const tasks = this.tasks.map((t) => t.get());
     return JSON.stringify(tasks, null, 4);
   }
 
@@ -110,7 +106,6 @@ export default class TaskList {
     if (type === "json") {
       return this.mappingToJSON();
     }
-
     return str;
   }
 
@@ -121,6 +116,8 @@ export default class TaskList {
 
     if (rows.length <= 1) return emptyList;
     rows.shift(); // remove header
-    return new TaskList(rows.map((s) => Task.stringToTask(s)));
+    return new TaskList(
+      rows.map((s) => Task.stringToTask(s)).filter((v) => v !== null),
+    );
   }
 }

@@ -8,7 +8,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { type TaskUpdatePayload } from "@/models/Task.model";
+import type { TaskUpdatePayload } from "@/models/Task.model";
 import type { DrawerRoot } from "@base-ui/react";
 import CustomDatePicker from "./custom-datepicker";
 import InputTags from "./input-tags";
@@ -31,7 +31,7 @@ interface FormDrawerProps {
 
 export default function FormDrawer(props: FormDrawerProps) {
   const { open, onOpenChange, onSubmit, title, initialValues } = props;
-  const { form } = useTodoForm(initialValues, onSubmit);
+  const { form } = useTodoForm(open, initialValues, onSubmit);
 
   const parsedValue = (date: number | null) => {
     if (date === null) return undefined;
@@ -62,7 +62,7 @@ export default function FormDrawer(props: FormDrawerProps) {
                     <Input
                       id={field.name}
                       name={field.name}
-                      value={field.state.value}
+                      value={field.state.value!}
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}
                       type="text"
@@ -142,7 +142,7 @@ export default function FormDrawer(props: FormDrawerProps) {
                     <Textarea
                       id={field.name}
                       name={field.name}
-                      value={field.state.value}
+                      value={field.state.value!}
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}
                       placeholder="Content task ..."

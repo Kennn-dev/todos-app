@@ -1,19 +1,19 @@
-import { isAfter } from "date-fns";
-
 import { DATE_FORMAT, uuid } from "@/utils";
-import { format, isValid, parse } from "date-fns";
+import { format, isAfter, parse } from "date-fns";
 import { createTag, type Tag } from "./Tag.model";
-const SPLIT = " | ";
+
 export interface ITask {
-  id: string;
-  title: string;
+  id: string | null;
+  title: string | null;
   completed: boolean;
   // v2
   tags: Tag[];
-  content: string;
+  content: string | null;
   createdDate: number | null;
   endDate: number | null;
 }
+const SPLIT = " | ";
+
 export interface TaskUpdatePayload extends Pick<
   ITask,
   "tags" | "title" | "content" | "createdDate" | "endDate"
@@ -36,196 +36,165 @@ export interface ITaskImport extends Omit<
   completed: string;
   endDate: string;
 }
-
-export function create(task: ITask): ITask | null {
-  if (!isValidTaskName(task.title)) return null;
-  if (!isValidTaskDate(task.createdDate, task.endDate)) return null;
-  return {
-    id: task.id,
-    title: task.title.trim(),
-    completed: task.completed,
-    tags: task.tags,
-    content: task.content,
-    createdDate: task.createdDate || null,
-    endDate: task.endDate || null,
-  };
-}
-
-export function toggleComplete(tasks: ITask[], id: string): ITask[] {
-  return tasks.map((t) => {
-    if (t.id === id) {
-      return {
-        ...t,
-        completed: !t.completed,
-      };
-    }
-    return t;
-  });
-}
-//
-export function deleteTask(tasks: ITask[], id: string): ITask[] {
-  const ts = [...tasks];
-  return ts.filter((t) => t.id !== id);
-}
-
-export function addTagToTask(task: ITask, tag: Tag): ITask {
-  return {
-    ...task,
-    tags: [...task.tags, tag],
-  };
-}
-
-export function isValidTaskName(name: string): boolean {
-  if (name.trim() === "") return false;
-  return true;
-}
-
-export function isValidTaskDate(
-  createdDate: number | null,
-  endDate: number | null,
-) {
-  if (createdDate === null || endDate === null) return false;
-  return isAfter(endDate, createdDate);
-}
-//
-export function editTask(
-  id: string,
-  tasks: ITask[],
-  task: TaskUpdatePayload,
-): ITask[] | null {
-  const target = tasks.find((t) => t.id === id);
-  if (!target || !canEdit(target) || !isValidTaskName(task.title)) return null;
-
-  return tasks.map((t) =>
-    t.id === id ? { ...t, ...task, title: task.title.trim() } : t,
-  );
-}
-export const canEdit = (task: ITask) => !task.completed;
-
 export interface TaskQuerySearch {
   keyword: string;
 }
 
-export function filterTasks(tasks: ITask[], query: TaskQuerySearch) {
-  const keyword = query.keyword.trim().toLowerCase();
-  return tasks.filter((t) => {
-    return keyword === "" || t.title.toLowerCase().includes(keyword);
-  });
-}
 export type ExportType = "text" | "json";
 
 const titleToColumnKey: { [k in keyof ITaskExport]: string } = {
   id: "ID",
-  completed: "Completed",
-  content: "Content",
   title: "Title",
   tags: "Tags",
+  completed: "Completed",
+  content: "Content",
   createdDate: "Created Date",
   endDate: "End Date",
 };
 
-function formatToTaskExportData(task: ITask): ITaskExport {
-  return {
-    ...task,
-    id: task.id.substring(33),
-    tags: task.tags.map((v) => v.name).join(","),
-    createdDate: task.createdDate
-      ? format(task.createdDate?.toString(), DATE_FORMAT)
-      : "",
-    endDate: task.endDate ? format(task.endDate.toString(), DATE_FORMAT) : "",
-  };
-}
+export default class Task {
+  id: string | null = null;
+  title: string | null = null;
+  completed: boolean = false;
+  // v2
+  tags: Tag[] = [];
+  content: string | null = null;
+  createdDate: number | null = null;
+  endDate: number | null = null;
 
-function formatToTaskImportData(task: ITaskImport): ITask | null {
-  const createdDateParsed = parse(task.createdDate, DATE_FORMAT, new Date());
-  const endDateParsed = parse(task.endDate, DATE_FORMAT, new Date());
-  const tags = task.tags
-    .split(",")
-    .map((t) => createTag(uuid(), t))
-    .filter((v) => v !== null);
-
-  const t = create({
-    id: task.id,
-    title: task.title,
-    content: task.content,
-    completed: task.completed === "true",
-    createdDate: isValid(createdDateParsed)
-      ? createdDateParsed.getTime()
-      : null,
-    endDate: isValid(endDateParsed) ? endDateParsed.getTime() : null,
-    tags,
-  });
-
-  return t;
-}
-
-export function exportDataByType(tasks: ITask[], type: ExportType) {
-  let str = "";
-
-  if (tasks.length === 0) return "Empty data";
-  if (type !== "json" && type !== "text") return "Invalid export type";
-  if (type === "text") {
-    str = exportToStringData(tasks);
-  }
-  if (type === "json") {
-    str = mappingToJSON(tasks);
+  private constructor(task: ITask) {
+    this.id = task.id;
+    this.title = task.title;
+    this.tags = task.tags;
+    this.completed = task.completed;
+    this.content = task.content;
+    this.createdDate = task.createdDate;
+    this.endDate = task.endDate;
   }
 
-  return str;
-}
+  static isValidTaskName(name: string | null): boolean {
+    if (name === null) return false;
+    if (name.trim() === "") return false;
+    return true;
+  }
 
-function exportToStringData(tasks: ITask[]): string {
-  let str = "";
-  const col = Object.keys(tasks[0]) as (keyof ITask)[];
+  static isValidDateValue(date: string | number | null): boolean {
+    if (date === null || date === undefined || date === "") return false;
+    return true;
+  }
 
-  const colStr = col.map((k) => titleToColumnKey[k]).join(SPLIT);
-  str += colStr;
-  tasks.forEach((t) => {
-    const _str = col
-      .map((k) => formatToTaskExportData(t)[k]?.toString())
-      .join(SPLIT);
-    str += "\n";
-    str += _str;
-  });
+  static isValidTaskDate(
+    createdDate: number | null,
+    endDate: number | null,
+  ): boolean {
+    if (createdDate === null || endDate === null) return false;
+    return isAfter(endDate, createdDate);
+  }
 
-  return str;
-}
+  static create(task: ITask): Task | null {
+    if (!Task.isValidTaskName(task.title)) return null;
+    return new Task(task);
+  }
 
-export function importTxtStringToData(str: string): ITask[] {
-  if (str.trim() === "") return [];
-  const rows = str.split("\n");
+  canEdit(): boolean {
+    return !this.completed;
+  }
 
-  if (rows.length <= 1) return [];
+  toggleComplete(): void {
+    this.completed = !this.completed;
+  }
 
-  return convertStringToTaskObject(rows);
-}
-
-const convertStringToTaskObject = (rows: string[]): ITask[] => {
-  const tasks: ITask[] = [];
-
-  rows.shift();
-  rows.forEach((s) => {
-    if (s.trim() === "") return;
-    const result = s.split(SPLIT).map((v) => v.trim());
-
-    const task: ITaskImport = {
-      id: uuid(),
-      title: result[1],
-      completed: result[2],
-      tags: result[3],
-      content: result[4],
-      createdDate: result[5],
-      endDate: result[6],
+  get(): ITask {
+    return {
+      id: this.id,
+      title: this.title,
+      completed: this.completed,
+      tags: this.tags,
+      content: this.content,
+      createdDate: this.createdDate,
+      endDate: this.endDate,
     };
-    const t = formatToTaskImportData(task);
-    if (t !== null) {
-      tasks.push(t);
-    }
-  });
+  }
 
-  return tasks;
-};
+  setId(id: string): void {
+    this.id = id;
+  }
 
-const mappingToJSON = (tasks: ITask[]): string => {
-  return JSON.stringify(tasks, null, 4);
-};
+  setTitle(title: string): void {
+    if (!Task.isValidTaskName(title)) throw new Error("Invalid task name");
+    this.title = title.trim();
+  }
+
+  setContent(content: string): void {
+    this.content = content;
+  }
+
+  setTags(tags: Tag[]): void {
+    this.tags = tags;
+  }
+
+  setCompleted(completed: boolean): void {
+    this.completed = completed;
+  }
+
+  setDates(createdDate: number | null, endDate: number | null): void {
+    this.createdDate = createdDate;
+    this.endDate = endDate;
+  }
+
+  renderDates(): string {
+    return [
+      this.createdDate && format(this.createdDate, DATE_FORMAT),
+      this.endDate && format(this.endDate, DATE_FORMAT),
+    ]
+      .filter((v) => !!v)
+      .join(" - ");
+  }
+
+  static getColumnHeader(): string {
+    const col = Object.keys(titleToColumnKey) as (keyof ITask)[];
+    const colStr = col.map((k) => titleToColumnKey[k]).join(SPLIT);
+    return colStr;
+  }
+
+  getTextFormat(): string {
+    const result: string[] = [];
+
+    result.push(this.id?.substring(33) || "");
+    result.push(this.title || "");
+    result.push(this.tags ? this.tags.map((v) => v.name).join(",") : "");
+    result.push(this.completed ? "true" : "false");
+    result.push(this.content || "");
+    result.push(this.createdDate ? format(this.createdDate, DATE_FORMAT) : "");
+    result.push(this.endDate ? format(this.endDate, DATE_FORMAT) : "");
+
+    return result.join(SPLIT);
+  }
+
+  getJSONFormat(): string {
+    return JSON.stringify(this.get(), null, 4);
+  }
+
+  static stringToTask(rowString: string): Task | null {
+    if (rowString.trim() === "") return null;
+    const resultSet = rowString.split(SPLIT).map((v) => v.trim());
+    const task = Task.create({
+      id: uuid(),
+      title: resultSet[1],
+      completed: resultSet[3] === "true",
+      tags: resultSet[2]
+        .split(",")
+        .map((t) => createTag(uuid(), t))
+        .filter((v) => v !== null),
+      content: resultSet[4],
+      createdDate: Task.isValidDateValue(resultSet[5])
+        ? parse(resultSet[5], DATE_FORMAT, new Date()).getTime()
+        : null,
+      endDate: Task.isValidDateValue(resultSet[6])
+        ? parse(resultSet[6], DATE_FORMAT, new Date()).getTime()
+        : null,
+    });
+
+    return task!;
+  }
+}

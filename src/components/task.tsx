@@ -1,5 +1,4 @@
-import type Task from "@/models/TaskV2.model";
-import { DATE_FORMAT } from "@/utils";
+import type Task from "@/models/Task.model";
 import {
   CalendarIcon,
   CircleCheckIcon,
@@ -8,7 +7,6 @@ import {
   TrashIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { format } from "date-fns";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 
@@ -67,16 +65,16 @@ export default function TaskItem(props: TaskProps) {
               ))}
             </div>
 
-            <div className="text-gray-400 font-light italic text-xs flex gap-1 items-center">
-              <HugeiconsIcon
-                icon={CalendarIcon}
-                size={12}
-                color="currentColor"
-              />
-              {task.createdDate && (
-                <span>{format(task.createdDate?.toString(), DATE_FORMAT)}</span>
-              )}
-            </div>
+            {task.renderDates() && (
+              <div className="text-gray-400 font-light italic text-xs flex gap-1 items-center">
+                <HugeiconsIcon
+                  icon={CalendarIcon}
+                  size={12}
+                  color="currentColor"
+                />
+                <span>{task.renderDates()}</span>
+              </div>
+            )}
           </div>
         </div>
 

@@ -1,14 +1,6 @@
-import {
-  // deleteTask,
-  // editTask,
-  // exportDataByType,
-  // importTxtStringToData,
-  // toggleComplete,
-  type ExportType,
-  type TaskUpdatePayload,
-} from "@/models/Task.model";
+import type { ExportType, TaskUpdatePayload } from "@/models/Task.model";
+import Task from "@/models/Task.model";
 import TaskList from "@/models/TaskList.model";
-import Task from "@/models/TaskV2.model";
 import { uuid } from "@/utils";
 import { useState } from "react";
 
@@ -40,13 +32,23 @@ export function useTodos() {
     setTaskList(newTaskList);
   };
 
-  const getTaskById = (id: string): Task | undefined => {
-    return taskList.getTaskById(id) || undefined;
+  const getFormValue = (id: string): TaskUpdatePayload | null => {
+    const task = taskList.getTaskById(id);
+    if (!task) return null;
+    const f = task.get();
+    return {
+      content: f.content || "",
+      createdDate: f.createdDate,
+      endDate: f.endDate,
+      tags: f.tags,
+      title: f.title || "",
+    };
   };
 
   const editTask = (id: string, task: TaskUpdatePayload) => {
     const newTaskList = taskList.editTask(id, task);
     setTaskList(newTaskList);
+    return true;
   };
 
   const exportTasks = (type: ExportType) => {
@@ -77,9 +79,9 @@ export function useTodos() {
         return;
       }
       const text = e.target.result;
-      const _tasks = importTxtStringToData(text?.toString() || "");
+      const _tasks = taskList.importTxtStringToData(text?.toString() || "");
 
-      // setTasks(_tasks);
+      setTaskList(_tasks);
     };
     reader.readAsText(files[0]);
   };
@@ -89,7 +91,7 @@ export function useTodos() {
     addTask,
     toggleTask,
     deleteTask: deleteTodo,
-    getTaskById,
+    getFormValue,
     editTask,
 
     exportTasks,

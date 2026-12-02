@@ -1,5 +1,5 @@
 import { useTodos } from "@/app/todos.hooks";
-import { type TaskUpdatePayload } from "@/models/Task.model";
+import type { TaskUpdatePayload } from "@/models/Task.model";
 import { FileExportIcon, FileImportIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useRef, useState } from "react";
@@ -8,7 +8,13 @@ import FormDrawer from "./form-drawer";
 import Task from "./task";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
-import { DropdownMenu, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 import { Input } from "./ui/input";
 
 export type Mode = { type: "create" } | { type: "edit"; id: string };
@@ -19,8 +25,8 @@ export default function List(props: ListProps) {
     tasks,
     deleteTask,
     toggleTask,
-    getTaskById,
-    saveTask,
+    getFormValue,
+    editTask,
 
     exportTasks,
     importTasks,
@@ -40,7 +46,7 @@ export default function List(props: ListProps) {
     }
 
     if (isEditMode) {
-      result = saveTask(mode.id, payload);
+      result = editTask(mode.id, payload);
     }
 
     setOpen(!result);
@@ -65,7 +71,7 @@ export default function List(props: ListProps) {
       endDate: null,
     };
     if (id === null) return _default;
-    const task = getTaskById(id);
+    const task = getFormValue(id);
     if (!task) return _default;
 
     return task;
@@ -108,16 +114,16 @@ export default function List(props: ListProps) {
               </Button>
             }
           ></DropdownMenuTrigger>
-          {/* <DropdownMenuContent>
+          <DropdownMenuContent>
             <DropdownMenuGroup>
-              <DropdownMenuItem onClick={() => exportTasks(tasks, "text")}>
+              <DropdownMenuItem onClick={() => exportTasks("text")}>
                 To text (*.txt)
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => exportTasks(tasks, "json")}>
+              <DropdownMenuItem onClick={() => exportTasks("json")}>
                 To JSON (*.json)
               </DropdownMenuItem>
             </DropdownMenuGroup>
-          </DropdownMenuContent> */}
+          </DropdownMenuContent>
         </DropdownMenu>
         {/*  */}
       </div>
