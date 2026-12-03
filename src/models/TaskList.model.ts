@@ -8,8 +8,22 @@ export default class TaskList {
     this.tasks = tasks;
   }
 
-  static create() {
-    return new TaskList([]);
+  static create(tasks: Task[] = []): TaskList {
+    return new TaskList(tasks);
+  }
+
+  clone(): TaskList {
+    return new TaskList(this.tasks.map((t) => t.clone()));
+  }
+
+  static fromText(str: string): TaskList {
+    if (str.trim() === "") return TaskList.create();
+    const rows = str.split("\n");
+    if (rows.length <= 1) return TaskList.create();
+    rows.shift(); // remove header
+    return TaskList.create(
+      rows.map((s) => Task.stringToTask(s)).filter((v) => v !== null),
+    );
   }
 
   isEmpty(): boolean {
@@ -20,92 +34,53 @@ export default class TaskList {
     return this.tasks;
   }
 
-  setTasks(tasks: Task[]): void {
-    this.tasks = new TaskList(tasks).get();
-  }
-
   getTaskById(id: string): Task | null {
-    const task = this.tasks.find((t) => t.id === id);
-    if (!task) return null;
-    return task;
+    return this.tasks.find((t) => t.id === id) ?? null;
   }
 
-  addTask(task: Task): TaskList {
-    return new TaskList([...this.tasks, task]);
+  addTask(task: Task): void {
+    this.tasks.push(task);
   }
 
-  editTask(id: string, task: TaskUpdatePayload): TaskList {
-    const taskToEdit = this.getTaskById(id);
+  editTask(id: string, payload: TaskUpdatePayload): boolean {
+    const task = this.getTaskById(id);
+    if (!task || !task.canEdit() || !Task.isValidTaskName(payload.title))
+      return false;
 
-    if (
-      !taskToEdit ||
-      !taskToEdit.canEdit() ||
-      !Task.isValidTaskName(task.title)
-    )
-      return this;
-
-    taskToEdit.setTitle(task.title!);
-    taskToEdit.setContent(task.content!);
-    taskToEdit.setTags(task.tags);
-    taskToEdit.setDates(task.createdDate, task.endDate);
-
-    return new TaskList(this.tasks.map((t) => (t.id === id ? taskToEdit : t)));
+    task.setTitle(payload.title!);
+    task.setContent(payload.content!);
+    task.setTags(payload.tags);
+    task.setDates(payload.createdDate, payload.endDate);
+    return true;
   }
 
-  deleteTask(id: string): TaskList {
-    return new TaskList(this.tasks.filter((t) => t.id !== id));
+  deleteTask(id: string): void {
+    this.tasks = this.tasks.filter((t) => t.id !== id);
   }
 
-  toggleComplete(id: string): TaskList {
-    const list = this.tasks.map((t) => {
-      if (t.id === id) {
-        t.toggleComplete();
-      }
-      return t;
-    });
-    return new TaskList(list);
+  toggleComplete(id: string): void {
+    this.getTaskById(id)?.toggleComplete();
   }
 
   exportToTextFormat(): string {
-    let str = Task.getColumnHeader();
-    this.tasks.forEach((t) => {
-      console.log(t);
-      const _str = t.getTextFormat();
-      str += "\n";
-      str += _str;
-    });
-
-    return str;
+    return [
+      Task.getColumnHeader(),
+      ...this.tasks.map((t) => t.getTextFormat()),
+    ].join("\n");
   }
 
   mappingToJSON(): string {
-    const tasks = this.tasks.map((t) => t.get());
-    return JSON.stringify(tasks, null, 4);
+    return JSON.stringify(
+      this.tasks.map((t) => t.get()),
+      null,
+      4,
+    );
   }
 
   exportDataByType(type: ExportType): string {
-    let str = "";
-
     if (this.isEmpty()) return "Empty data";
-    if (type !== "json" && type !== "text") return "Invalid export type";
-    if (type === "text") {
-      return this.exportToTextFormat();
-    }
-    if (type === "json") {
-      return this.mappingToJSON();
-    }
-    return str;
-  }
-
-  importTxtStringToData(str: string): TaskList {
-    const emptyList = new TaskList([]);
-    if (str.trim() === "") return emptyList;
-    const rows = str.split("\n");
-
-    if (rows.length <= 1) return emptyList;
-    rows.shift(); // remove header
-    return new TaskList(
-      rows.map((s) => Task.stringToTask(s)).filter((v) => v !== null),
-    );
+    if (type === "text") return this.exportToTextFormat();
+    if (type === "json") return this.mappingToJSON();
+    return "Invalid export type";
   }
 }

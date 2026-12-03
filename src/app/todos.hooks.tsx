@@ -6,7 +6,7 @@ import { uuid } from "@/utils";
 import { useState } from "react";
 
 export function useTodos() {
-  const [taskList, setTaskList] = useState<TaskList>(TaskList.create());
+  const [taskList, setTaskList] = useState<TaskList>(() => TaskList.create());
 
   const addTask = (task: TaskUpdatePayload): boolean => {
     const newTask = Task.create({
@@ -19,18 +19,22 @@ export function useTodos() {
       id: uuid(),
     });
     if (newTask === null) return false;
-    setTaskList(taskList.addTask(newTask));
+    const next = taskList.clone();
+    next.addTask(newTask);
+    setTaskList(next);
     return true;
   };
 
   const toggleTask = (id: string) => {
-    const newTaskList = taskList.toggleComplete(id);
-    setTaskList(newTaskList);
+    const next = taskList.clone();
+    next.toggleComplete(id);
+    setTaskList(next);
   };
 
   const deleteTodo = (id: string) => {
-    const newTaskList = taskList.deleteTask(id);
-    setTaskList(newTaskList);
+    const next = taskList.clone();
+    next.deleteTask(id);
+    setTaskList(next);
   };
 
   const getFormValue = (id: string): TaskUpdatePayload | null => {
@@ -47,9 +51,10 @@ export function useTodos() {
   };
 
   const editTask = (id: string, task: TaskUpdatePayload) => {
-    const newTaskList = taskList.editTask(id, task);
-    setTaskList(newTaskList);
-    return true;
+    const next = taskList.clone();
+    const ok = next.editTask(id, task);
+    if (ok) setTaskList(next);
+    return ok;
   };
 
   const exportTasks = (type: ExportType) => {
@@ -80,9 +85,7 @@ export function useTodos() {
         return;
       }
       const text = e.target.result;
-      const _tasks = taskList.importTxtStringToData(text?.toString() || "");
-
-      setTaskList(_tasks);
+      setTaskList(TaskList.fromText(text?.toString() || ""));
     };
     reader.readAsText(files[0]);
   };

@@ -72,6 +72,10 @@ export default class Task {
     this.endDate = task.endDate;
   }
 
+  clone(): Task {
+    return new Task({ ...this.get(), tags: this.tags.map((t) => ({ ...t })) });
+  }
+
   static isValidTaskName(name: string | null): boolean {
     if (name === null) return false;
     if (name.trim() === "") return false;
