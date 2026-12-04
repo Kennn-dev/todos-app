@@ -1,3 +1,4 @@
+import type { Mode } from "@/components/list";
 import type SearchQuery from "@/models/Search.model";
 import type { ExportType, TaskUpdatePayload } from "@/models/Task.model";
 import Task from "@/models/Task.model";
@@ -50,10 +51,11 @@ export function useTodos() {
     };
   };
 
-  const editTask = (id: string, task: TaskUpdatePayload) => {
+  const editTask = (id: string, task: TaskUpdatePayload): boolean => {
     const next = taskList.clone();
     next.editTask(id, task);
     setTaskList(next);
+    return true;
   };
 
   const exportTasks = (type: ExportType) => {
@@ -93,6 +95,22 @@ export function useTodos() {
     const list = taskList.get().filter((task) => !!query.isMatch(task));
     return list;
   };
+
+  const handleSubmit = (
+    mode: Mode,
+    payload: TaskUpdatePayload,
+    cb: (result: boolean) => void,
+  ) => {
+    let result: boolean = false;
+    if (mode.type === "create") {
+      result = addTask(payload);
+    }
+    if (mode.type === "edit") {
+      result = editTask(mode.id, payload);
+    }
+    cb(!result);
+  };
+
   return {
     tasks: taskList.get(),
     addTask,
@@ -102,6 +120,7 @@ export function useTodos() {
     editTask,
     filterTasks,
 
+    onSubmit: handleSubmit,
     exportTasks,
     importTasks,
   };

@@ -26,13 +26,11 @@ interface ListProps {
 export default function List(props: ListProps) {
   const { query } = props;
   const {
-    addTask,
-    tasks,
     deleteTask,
     toggleTask,
     getFormValue,
-    editTask,
     filterTasks,
+    onSubmit,
 
     exportTasks,
     importTasks,
@@ -45,14 +43,9 @@ export default function List(props: ListProps) {
   const isEditMode = mode.type === "edit";
 
   const handleSubmit = (payload: TaskUpdatePayload) => {
-    let result: boolean = false;
-    if (isCreateMode) {
-      result = addTask(payload);
-    }
-    if (isEditMode) {
-      result = editTask(mode.id, payload);
-    }
-    setOpen(!result);
+    onSubmit(mode, payload, (r) => {
+      setOpen(r);
+    });
   };
 
   const handleEdit = (id: string) => {
@@ -93,8 +86,6 @@ export default function List(props: ListProps) {
     const qs = SearchQuery.create(query);
     return filterTasks(qs);
   }, [query, filterTasks]);
-
-  console.log("result ---", dataByQuery, tasks);
 
   return (
     <div className="flex flex-col gap-5">
