@@ -52,9 +52,8 @@ export function useTodos() {
 
   const editTask = (id: string, task: TaskUpdatePayload) => {
     const next = taskList.clone();
-    const ok = next.editTask(id, task);
-    if (ok) setTaskList(next);
-    return ok;
+    next.editTask(id, task);
+    setTaskList(next);
   };
 
   const exportTasks = (type: ExportType) => {
