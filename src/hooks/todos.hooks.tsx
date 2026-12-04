@@ -82,7 +82,6 @@ export function useTodos() {
     const reader = new FileReader();
     reader.onload = async (e) => {
       if (e.target === null) {
-        console.log("Read Failed");
         return;
       }
       const text = e.target.result;

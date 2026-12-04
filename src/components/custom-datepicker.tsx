@@ -23,9 +23,6 @@ export default function CustomDatePicker(props: CustomDatePickerProps) {
   const date =
     rest.mode === "single" || rest.mode === "range" ? rest.selected : null;
 
-  if (rest.mode === "single") {
-    console.log(rest.selected);
-  }
   return (
     <Popover>
       <PopoverTrigger
