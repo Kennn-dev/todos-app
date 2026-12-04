@@ -4,8 +4,7 @@ export class Task {
   readonly id: string | null = null;
   readonly title: string | null = null;
   readonly completed: boolean = false;
-
-  tags: Tag[] = [];
+  readonly tags: Tag[] = [];
   readonly content: string | null = null;
   readonly createdDate: Date | null = null;
   readonly endDate: Date | null = null;
