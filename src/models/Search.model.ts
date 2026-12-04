@@ -1,4 +1,4 @@
-import { isAfter, isBefore } from "date-fns";
+import { isAfter, isBefore, isEqual } from "date-fns";
 import type Task from "./Task.model";
 
 export interface ISearchQuery {
@@ -47,7 +47,8 @@ export default class SearchQuery {
       date === undefined ||
       date === null ||
       !this.query.from ||
-      isBefore(this.query.from, new Date(date))
+      isBefore(this.query.from, new Date(date)) ||
+      isEqual(this.query.from, new Date(date))
     );
   }
 
@@ -56,7 +57,8 @@ export default class SearchQuery {
       date === undefined ||
       date === null ||
       !this.query.to ||
-      isAfter(this.query.to, new Date(date))
+      isAfter(this.query.to, new Date(date)) ||
+      isEqual(this.query.to, new Date(date))
     );
   }
 

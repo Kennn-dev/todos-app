@@ -20,7 +20,7 @@ interface TaskProps {
 export default function TaskItem(props: TaskProps) {
   const { task, onDelete, onToggleCheck, onEdit } = props;
   const disabled = !task.canEdit();
-
+  console.log(task);
   return (
     <div
       className={`${task.completed ? "opacity-30" : "opacity-100"}  transition-all space-y-1.5

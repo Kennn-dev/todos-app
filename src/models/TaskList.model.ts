@@ -34,6 +34,10 @@ export default class TaskList {
     return this.tasks;
   }
 
+  setTasks(tasks: Task[]): void {
+    this.tasks = tasks;
+  }
+
   getTaskById(id: string): Task | null {
     return this.tasks.find((t) => t.id === id) ?? null;
   }
@@ -42,16 +46,22 @@ export default class TaskList {
     this.tasks.push(task);
   }
 
-  editTask(id: string, payload: TaskUpdatePayload): boolean {
-    const task = this.getTaskById(id);
-    if (!task || !task.canEdit() || !Task.isValidTaskName(payload.title))
-      return false;
+  editTask(id: string, task: TaskUpdatePayload): void {
+    const taskToEdit = this.getTaskById(id);
 
-    task.setTitle(payload.title!);
-    task.setContent(payload.content!);
-    task.setTags(payload.tags);
-    task.setDates(payload.createdDate, payload.endDate);
-    return true;
+    if (
+      !taskToEdit ||
+      !taskToEdit.canEdit() ||
+      !Task.isValidTaskName(task.title)
+    )
+      return;
+
+    taskToEdit.setTitle(task.title!);
+    taskToEdit.setContent(task.content!);
+    taskToEdit.setTags(task.tags);
+    taskToEdit.setDates(task.createdDate, task.endDate);
+
+    this.tasks = this.tasks.map((t) => (t.id === id ? taskToEdit : t));
   }
 
   deleteTask(id: string): void {
@@ -59,7 +69,12 @@ export default class TaskList {
   }
 
   toggleComplete(id: string): void {
-    this.getTaskById(id)?.toggleComplete();
+    this.tasks = this.tasks.map((t) => {
+      if (t.id === id) {
+        t.toggleComplete();
+      }
+      return t;
+    });
   }
 
   exportToTextFormat(): string {
@@ -78,9 +93,32 @@ export default class TaskList {
   }
 
   exportDataByType(type: ExportType): string {
+    let str = "";
     if (this.isEmpty()) return "Empty data";
-    if (type === "text") return this.exportToTextFormat();
-    if (type === "json") return this.mappingToJSON();
-    return "Invalid export type";
+    if (type !== "json" && type !== "text") return "Invalid export type";
+    if (type === "text") {
+      return this.exportToTextFormat();
+    }
+    if (type === "json") {
+      return this.mappingToJSON();
+    }
+    return str;
+  }
+
+  importTxtStringToData(str: string): void {
+    if (str.trim() === "") {
+      this.tasks = [];
+      return;
+    }
+    const rows = str.split("\n");
+
+    if (rows.length <= 1) {
+      this.tasks = [];
+      return;
+    }
+    rows.shift();
+    this.tasks = rows
+      .map((s) => Task.stringToTask(s))
+      .filter((v) => v !== null);
   }
 }

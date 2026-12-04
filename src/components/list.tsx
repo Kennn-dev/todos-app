@@ -1,4 +1,4 @@
-import { useTodos } from "@/app/todos.hooks";
+import { useTodos } from "@/hooks/todos.hooks";
 import type { ISearchQuery } from "@/models/Search.model";
 import SearchQuery from "@/models/Search.model";
 import type { TaskUpdatePayload } from "@/models/Task.model";
@@ -25,7 +25,6 @@ interface ListProps {
 }
 export default function List(props: ListProps) {
   const { query } = props;
-  console.log(query);
   const {
     addTask,
     tasks,
@@ -46,16 +45,13 @@ export default function List(props: ListProps) {
   const isEditMode = mode.type === "edit";
 
   const handleSubmit = (payload: TaskUpdatePayload) => {
-    console.log(payload);
     let result: boolean = false;
     if (isCreateMode) {
       result = addTask(payload);
     }
-
     if (isEditMode) {
       result = editTask(mode.id, payload);
     }
-
     setOpen(!result);
   };
 
@@ -91,12 +87,14 @@ export default function List(props: ListProps) {
 
   const selected = (id: string | null) =>
     mode?.type === "edit" && mode.id === id;
+
   const formValue = getInitialValue(isCreateMode ? null : mode.id);
   const dataByQuery = useMemo(() => {
     const qs = SearchQuery.create(query);
     return filterTasks(qs);
   }, [query, filterTasks]);
-  console.log("dataBYQuery", dataByQuery);
+
+  console.log("result ---", dataByQuery, tasks);
 
   return (
     <div className="flex flex-col gap-5">

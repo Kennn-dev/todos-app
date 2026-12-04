@@ -1,4 +1,4 @@
-import useSearchForm from "@/app/search-form.hooks";
+import useSearchForm from "@/hooks/search-form.hooks";
 import type { ISearchQuery } from "@/models/Search.model";
 import { CleanFreeIcons } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
