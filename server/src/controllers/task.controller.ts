@@ -1,15 +1,15 @@
 import type { FastifyReply, FastifyRequest, RouteOptions } from "fastify";
+import type { TaskBodyDto } from "../dtos/task/task-body.dto.ts";
+import type { TaskQueryDto } from "../dtos/task/task-query.dto.ts";
 import {
-  taskBodySchema,
-  taskParamsSchema,
-  taskQuerySchema,
   toTaskDto,
   toTaskFilter,
   toTaskInput,
-  type TaskBodyDto,
   type TaskParamsDto,
-  type TaskQueryDto,
-} from "../dtos/task.dto.ts";
+} from "../dtos/task/task.dto.ts";
+import { taskParamsSchema } from "../schemas/task/task-params.schema.ts";
+import { taskQuerySchema } from "../schemas/task/task-query.schema.ts";
+import { taskBodySchema } from "../schemas/task/task.body.schema.ts";
 import type TaskService from "../services/task.service.ts";
 import type { BaseController } from "./app.controller.ts";
 

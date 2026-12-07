@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { ValidationError } from "../errors/app.error.ts";
+import { ValidationError } from "../errors/validation.error.ts";
 
 export interface TagProps {
   id: string;

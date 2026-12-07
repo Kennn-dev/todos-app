@@ -1,5 +1,5 @@
+import type { PostgresDb } from "@fastify/postgres";
 import type pg from "pg";
-import type { Db } from "../database/connection.ts";
 import { Tag, type TagProps } from "../entities/tag.entities.ts";
 import { Task } from "../entities/task.entities.ts";
 
@@ -86,9 +86,9 @@ const INSERT_TASK_TAGS = `
 `;
 
 export default class TaskRepository implements ITaskRepository {
-  private readonly db: Db;
+  private readonly db: PostgresDb;
 
-  constructor(db: Db) {
+  constructor(db: PostgresDb) {
     this.db = db;
   }
 

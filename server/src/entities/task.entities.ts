@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { ConflictError, ValidationError } from "../errors/app.error.ts";
+import { ValidationError } from "../errors/validation.error.ts";
 import { Tag } from "./tag.entities.ts";
 
 export interface TaskProps {
@@ -54,7 +54,7 @@ export class Task {
 
   update(input: TaskInput): void {
     if (!this.canEdit()) {
-      throw new ConflictError("Completed task cannot be edited");
+      throw new ValidationError("Completed task cannot be edited");
     }
     this.props = { ...this.props, ...Task.validate(input) };
   }

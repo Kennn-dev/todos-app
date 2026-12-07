@@ -20,7 +20,10 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@fastify/autoload": "^6.6.0",
     "@fastify/postgres": "^6.1.3",
+    "@fastify/swagger": "^9.9.5",
+    "@fastify/swagger-ui": "^6.1.5",
     "fastify": "^5.12.8",
     "pg": "^8.23.1",
     "uuid": "^14.0.3"

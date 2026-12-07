@@ -1,23 +1,40 @@
+import Postgres from "@fastify/postgres";
+import Swagger from "@fastify/swagger";
+import SwaggerUI from "@fastify/swagger-ui";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import type { BaseController } from "./src/controllers/app.controller.ts";
-import { type Db, createPool } from "./src/database/connection.ts";
 import { AppError } from "./src/errors/app.error.ts";
-
+const DEFAULT_PORT = 8000;
 export class App {
   private static instance: App | null = null;
-
-  readonly db: Db;
   readonly fastify: FastifyInstance;
 
   private constructor() {
     this.fastify = Fastify({ logger: true });
-    this.db = createPool(process.env.DATABASE_URL as string);
     this.initErrorHandler();
   }
 
   static get(): App {
     if (!App.instance) App.instance = new App();
     return App.instance;
+  }
+
+  async initPlugins() {
+    await this.fastify.register(Swagger);
+    await this.fastify.register(SwaggerUI, {
+      routePrefix: "/documentation",
+      uiConfig: {
+        docExpansion: "full",
+        deepLinking: false,
+      },
+    });
+  }
+
+  async initDatabase() {
+    await this.fastify.register(Postgres, {
+      connectionString: process.env.DATABASE_URL,
+      max: 10,
+    });
   }
 
   initRoutes(controllers: BaseController[], prefix = "/api") {
@@ -53,19 +70,19 @@ export class App {
   }
 
   pingDatabase() {
-    return this.db.query("SELECT 1");
+    return this.fastify.pg.query("SELECT 1");
   }
 
   async close() {
     await this.fastify.close();
-    await this.db.end();
   }
 
-  async start(port = Number(process.env.PORT ?? 8000)) {
+  async start(port = Number(process.env.PORT ?? DEFAULT_PORT)) {
     await this.pingDatabase(); // verify DB is reachable
     this.fastify.log.info("DB is now connected ✅");
 
     const address = await this.fastify.listen({ port });
     this.fastify.log.info(`Server is now listening on ${address} 🚀`);
+    await this.fastify.ready();
   }
 }

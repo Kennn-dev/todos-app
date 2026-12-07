@@ -1,5 +1,5 @@
 import { Task, type TaskInput } from "../entities/task.entities.ts";
-import { NotFoundError } from "../errors/app.error.ts";
+import { NotFoundError } from "../errors/not-found.error.ts";
 import type {
   ITaskRepository,
   TaskFilter,
