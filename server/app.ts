@@ -1,18 +1,18 @@
-import fastifyPostgres from "@fastify/postgres";
-import Fastify, { RouteOptions } from "fastify";
-import { FastifyInstance } from "fastify/types/instance";
-import { Db, createPool } from "./src/database/connection";
-// Init  , no controllers here.
+import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
+import type { BaseController } from "./src/controllers/app.controller.ts";
+import { type Db, createPool } from "./src/database/connection.ts";
+import { AppError } from "./src/errors/app.error.ts";
+
 export class App {
   private static instance: App | null = null;
 
   readonly db: Db;
   readonly fastify: FastifyInstance;
+
   private constructor() {
-    this.fastify = Fastify({
-      logger: true,
-    });
+    this.fastify = Fastify({ logger: true });
     this.db = createPool(process.env.DATABASE_URL as string);
+    this.initErrorHandler();
   }
 
   static get(): App {
@@ -20,34 +20,52 @@ export class App {
     return App.instance;
   }
 
-  initRoutes(appControllers: RouteOptions[]) {
-    // read all appControllers -> map routes
-    this.fastify.route;
+  initRoutes(controllers: BaseController[], prefix = "/api") {
+    for (const controller of controllers) {
+      for (const route of controller.getRoutes()) {
+        this.fastify.route({
+          ...route,
+          url: `${prefix}/${controller.key}${route.url}`,
+        });
+      }
+    }
   }
 
-  initDatabase() {
-    return this.fastify.register(fastifyPostgres, {
-      connectionString: process.env.DATABASE_URL,
-    });
+  private initErrorHandler() {
+    this.fastify.setErrorHandler(
+      (error: FastifyError | AppError, request, reply) => {
+        if (error instanceof AppError) {
+          return reply
+            .code(error.statusCode)
+            .send({ code: error.code, message: error.message });
+        }
+        if ("validation" in error && error.validation) {
+          return reply
+            .code(400)
+            .send({ code: "VALIDATION_ERROR", message: error.message });
+        }
+        request.log.error(error);
+        return reply
+          .code(500)
+          .send({ code: "INTERNAL_ERROR", message: "Internal server error" });
+      },
+    );
   }
 
   pingDatabase() {
-    return this.fastify.pg.query("SELECT 1");
+    return this.db.query("SELECT 1");
   }
 
-  close() {
-    this.fastify.close();
+  async close() {
+    await this.fastify.close();
+    await this.db.end();
   }
 
-  async start() {
-    // await this.initDatabase();
-    await this.fastify.after(); // wait for plugin to load
+  async start(port = Number(process.env.PORT ?? 8000)) {
     await this.pingDatabase(); // verify DB is reachable
-    console.log(`DB is now connected ✅`);
+    this.fastify.log.info("DB is now connected ✅");
 
-    const address = await this.fastify.listen({ port: 8000 });
-    console.log(`Server is now listening on ${address}🚀`);
+    const address = await this.fastify.listen({ port });
+    this.fastify.log.info(`Server is now listening on ${address} 🚀`);
   }
 }
-
-App.get().db;

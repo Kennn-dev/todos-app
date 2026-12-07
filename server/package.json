@@ -14,8 +14,10 @@
   "author": "",
   "type": "module",
   "scripts": {
-    "dev": "nodemon --exec \"node --env-file=.env\" index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "nodemon --exec \"node --experimental-strip-types --env-file=.env\" index.ts",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node --experimental-strip-types --env-file=.env index.ts",
+    "typecheck": "tsc"
   },
   "dependencies": {
     "@fastify/postgres": "^6.1.3",
@@ -34,6 +36,7 @@
       "**/test/**",
       "**/docs/**"
     ],
-    "delay": 2500
+    "delay": 2500,
+    "ext": "ts,json"
   }
 }

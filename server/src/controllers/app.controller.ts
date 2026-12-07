@@ -1,4 +1,6 @@
+import type { RouteOptions } from "fastify";
+
 export interface BaseController {
-  readonly key: string;
-  getRoutes(): void;
+  key: string;
+  getRoutes(): RouteOptions[];
 }
