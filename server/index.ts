@@ -1,18 +1,22 @@
 import { App } from "./app.ts";
 import TaskController from "./src/controllers/task.controller.ts";
-import TaskRepository from "./src/repositories/task.repository.ts";
+import { PostgresDb } from "./src/database/postgresql/connection.ts";
+import PostgresTaskRepository from "./src/database/postgresql/task.repostitory.ts";
 import TaskService from "./src/services/task.service.ts";
 
 const app = App.get();
 try {
-  await app.initDatabase();
   await app.initPlugins();
 
-  const taskRepository = new TaskRepository(app.fastify.pg);
+  const db = new PostgresDb(process.env.DATABASE_URL);
+  await db.start();
+
+  const taskRepository = new PostgresTaskRepository(db.get());
   const taskService = new TaskService(taskRepository);
   const taskController = new TaskController(taskService);
 
-  app.initRoutes([taskController]);
+  // presentation layer
+  // app.initRoutes([taskController]);
 
   await app.start();
 } catch (err) {

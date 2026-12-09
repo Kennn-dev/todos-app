@@ -1,46 +1,19 @@
-import { Task, type TaskInput } from "../entities/task.entities.ts";
-import { NotFoundError } from "../errors/not-found.error.ts";
-import type {
-  ITaskRepository,
-  TaskFilter,
-} from "../repositories/task.repository.ts";
+import type { TaskInput } from "../dtos/task/input.dto.ts";
+import { toTaskDto, type TaskDto } from "../dtos/task/task.dto.ts";
+import { TaskModel } from "../models/task.model.ts";
+import type { TaskRepository } from "../repositories/task.repository.ts";
 
+// behavior
 export default class TaskService {
-  private readonly taskRepository: ITaskRepository;
+  private readonly repo: TaskRepository;
 
-  constructor(taskRepository: ITaskRepository) {
-    this.taskRepository = taskRepository;
+  constructor(taskRepository: TaskRepository) {
+    this.repo = taskRepository;
   }
 
-  getAllTasks(filter: TaskFilter = {}): Promise<Task[]> {
-    return this.taskRepository.findAll(filter);
-  }
-
-  async getTaskById(id: string): Promise<Task> {
-    const task = await this.taskRepository.findById(id);
-    if (!task) throw new NotFoundError(`Task ${id} not found`);
-    return task;
-  }
-
-  createTask(input: TaskInput): Promise<Task> {
-    const task = Task.create(input);
-    return this.taskRepository.create(task);
-  }
-
-  async updateTaskById(id: string, input: TaskInput): Promise<Task> {
-    const task = await this.getTaskById(id);
-    task.update(input);
-    return this.taskRepository.update(task);
-  }
-
-  async toggleTaskById(id: string): Promise<Task> {
-    const task = await this.getTaskById(id);
-    task.toggleComplete();
-    return this.taskRepository.update(task);
-  }
-
-  async deleteTaskById(id: string): Promise<void> {
-    const deleted = await this.taskRepository.delete(id);
-    if (!deleted) throw new NotFoundError(`Task ${id} not found`);
+  async createTask(input: TaskInput): Promise<TaskDto> {
+    const task = TaskModel.create(input);
+    const saved = await this.repo.save(task);
+    return toTaskDto(saved);
   }
 }

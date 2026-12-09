@@ -6,7 +6,7 @@ export interface TagProps {
   name: string;
 }
 
-export class Tag {
+export class TagModel {
   readonly id: string;
   readonly name: string;
 
@@ -19,17 +19,17 @@ export class Tag {
     return typeof name === "string" && name.trim() !== "";
   }
 
-  static create(name: string): Tag {
-    if (!Tag.isValidName(name))
-      throw new ValidationError("Tag name is required");
-    return new Tag(randomUUID(), name.trim());
+  static create(name: string): TagModel {
+    if (!TagModel.isValidName(name))
+      throw new ValidationError("TagModel name is required");
+    return new TagModel(randomUUID(), name.trim());
   }
 
-  static restore(props: TagProps): Tag {
-    return new Tag(props.id, props.name);
+  static restore(props: TagProps): TagModel {
+    return new TagModel(props.id, props.name);
   }
 
-  toJSON(): TagProps {
+  toProps(): TagProps {
     return { id: this.id, name: this.name };
   }
 }

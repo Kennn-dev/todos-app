@@ -1,16 +1,14 @@
 import { randomUUID } from "node:crypto";
 
-import type { TagProps } from "../entities/tag.entities.ts";
-import type { TaskInput } from "../entities/task.entities.ts";
+import type { TaskInput } from "../dtos/task/input.dto.ts";
 import { ValidationError } from "../errors/validation.error.ts";
-import { Tag } from "./Tag.ts";
 
-interface TaskProps {
+export interface TaskProps {
   id: string | null;
   title: string | null;
   content: string | null;
   completed: boolean;
-  tags: TagProps[];
+  tags: any[];
   createdDate: Date | null;
   endDate: Date | null;
 }
@@ -29,8 +27,8 @@ const DEFAULT_VALUE: TaskProps = {
   endDate: null,
   tags: [],
 };
-
-class Task {
+// domain
+export class TaskModel {
   private props: TaskProps = DEFAULT_VALUE;
   private constructor(props: TaskProps) {
     this.props.id = props.id;
@@ -38,14 +36,13 @@ class Task {
     this.props.title = props.title;
     this.props.createdDate = props.createdDate;
     this.props.endDate = props.endDate;
-
+    this.props.content = props.content;
     this.props.tags = props.tags;
   }
 
-  static create(input: TaskInput): Task {
-    const validInput = Task.validate(input);
-
-    const task = new Task({
+  static create(input: TaskInput): TaskModel {
+    const validInput = TaskModel.validate(input);
+    const task = new TaskModel({
       ...validInput,
       id: randomUUID(),
       completed: false,
@@ -53,8 +50,8 @@ class Task {
     return task;
   }
 
-  static restore(props: TaskProps): Task {
-    return new Task({ ...props, tags: [...props.tags] });
+  static restore(props: TaskProps): TaskModel {
+    return new TaskModel({ ...DEFAULT_VALUE, ...props, tags: [...props.tags] });
   }
 
   get id() {
@@ -73,7 +70,7 @@ class Task {
     if (!this.canEdit()) {
       return;
     }
-    this.props = { ...this.props, ...Task.validate(input) };
+    this.props = { ...this.props, ...TaskModel.validate(input) };
   }
 
   toggleComplete(): void {
@@ -94,15 +91,15 @@ class Task {
       throw new ValidationError("End date must be after created date");
     }
 
-    const tags: TagProps[] = [];
-    input.tagNames.forEach((name) => {
-      tags.push(Tag.create(name.trim()).toJSON());
-    });
+    // const tags: TagProps[] = [];
+    // input.tagNames.forEach((name) => {
+    //   tags.push(TagModel.create(name.trim()).toProps());
+    // });
 
     return {
       title: input.title.trim(),
       content: input.content ?? null,
-      tags,
+      tags: [],
       createdDate,
       endDate,
     };
