@@ -1,15 +1,21 @@
-import type { Task } from "../../entities/task/task.entities.ts";
-import { TaskMapper } from "../../entities/task/task.mapper.ts";
-import type { TaskModel } from "../../models/task.model.ts";
-import type { TaskRepository } from "../../repositories/task.repository.ts";
-import type { Db } from "./connection.ts";
-import { INSERT_TASK, UPDATE_TASK } from "./queries.ts";
+import type { Task } from "../../../entities/task/task.entities.ts";
+import { TaskMapper } from "../../../entities/task/task.mapper.ts";
+import type { TaskModel } from "../../../models/task.model.ts";
+import type { TaskRepository } from "../../../repositories/task.repository.ts";
+import type { Db } from "../connection.ts";
+import { INSERT_TASK, UPDATE_TASK } from "../queries.ts";
 
 export default class PostgresTaskRepository implements TaskRepository {
   private readonly db: Db;
 
   constructor(db: Db) {
     this.db = db;
+  }
+
+  async findById(id: string): Promise<TaskModel | null> {
+    await this.db.connect();
+    try {
+    } catch (error) {}
   }
 
   async save(task: TaskModel): Promise<TaskModel> {

@@ -31,13 +31,7 @@ const DEFAULT_VALUE: TaskProps = {
 export class TaskModel {
   private props: TaskProps = DEFAULT_VALUE;
   private constructor(props: TaskProps) {
-    this.props.id = props.id;
-    this.props.completed = props.completed;
-    this.props.title = props.title;
-    this.props.createdDate = props.createdDate;
-    this.props.endDate = props.endDate;
-    this.props.content = props.content;
-    this.props.tags = props.tags;
+    this.props = { ...props, tags: [...props.tags] };
   }
 
   static create(input: TaskInput): TaskModel {

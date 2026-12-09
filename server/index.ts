@@ -1,9 +1,9 @@
 import { App } from "./app.ts";
 import TaskController from "./src/controllers/task.controller.ts";
 import { PostgresDb } from "./src/database/postgresql/connection.ts";
-import PostgresTaskRepository from "./src/database/postgresql/task.repostitory.ts";
+import PostgresTaskRepository from "./src/database/postgresql/respositories/task.repostitory.ts";
 import TaskService from "./src/services/task.service.ts";
-
+// Root
 const app = App.get();
 try {
   await app.initPlugins();
@@ -13,10 +13,10 @@ try {
 
   const taskRepository = new PostgresTaskRepository(db.get());
   const taskService = new TaskService(taskRepository);
-  const taskController = new TaskController(taskService);
 
-  // presentation layer
-  // app.initRoutes([taskController]);
+  // ...
+  const taskController = new TaskController(taskService);
+  app.initRoutes([taskController]);
 
   await app.start();
 } catch (err) {

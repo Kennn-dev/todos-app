@@ -1,7 +1,7 @@
-import Postgres from "@fastify/postgres";
 import Swagger from "@fastify/swagger";
 import SwaggerUI from "@fastify/swagger-ui";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
+import type { BaseController } from "./src/controllers/base.controller.ts";
 import { AppError } from "./src/errors/app.error.ts";
 const DEFAULT_PORT = 8000;
 export class App {
@@ -29,11 +29,15 @@ export class App {
     });
   }
 
-  async initDatabase() {
-    await this.fastify.register(Postgres, {
-      connectionString: process.env.DATABASE_URL,
-      max: 10,
-    });
+  initRoutes(controllers: BaseController[], prefix = "/api") {
+    for (const controller of controllers) {
+      for (const route of controller.routes()) {
+        this.fastify.route({
+          ...route,
+          url: `${prefix}/${controller.prefix}${route.url}`,
+        });
+      }
+    }
   }
 
   private initErrorHandler() {
