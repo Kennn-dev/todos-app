@@ -3,7 +3,8 @@ import type { TaskBodyDto } from "../dtos/task/task-body.dto.ts";
 import { toTaskInput } from "../dtos/task/task.dto.ts";
 import { taskBodySchema } from "../schemas/task/task.body.schema.ts";
 import type TaskService from "../services/task.service.ts";
-import { defineRoute, type BaseController } from "./base.controller.ts";
+import { defineRoute } from "../common/define-route.ts";
+import type { BaseController } from "./base.controller.ts";
 
 export default class TaskController implements BaseController {
   readonly prefix = "tasks";

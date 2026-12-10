@@ -5,11 +5,14 @@ import PostgresTaskRepository from "./src/database/postgresql/respositories/task
 import TaskService from "./src/services/task.service.ts";
 // Root
 const app = App.get();
+const db = new PostgresDb(process.env.DATABASE_URL);
+app.fastify.addHook("onClose", () => db.close());
+
 try {
   await app.initPlugins();
 
-  const db = new PostgresDb(process.env.DATABASE_URL);
   await db.start();
+  app.fastify.log.info("DB is now connected ✅");
 
   const taskRepository = new PostgresTaskRepository(db.get());
   const taskService = new TaskService(taskRepository);

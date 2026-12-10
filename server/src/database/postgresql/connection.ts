@@ -16,18 +16,12 @@ export class PostgresDb {
     return this.pg;
   }
 
+  // Throws if the database is unreachable, so the app fails fast at startup.
   async start() {
-    try {
-      console.log("Connecting to server ... ");
-      // AppLogger here
-      const i = await this.pg.connect();
-      if (i.database) {
-        console.log("DB is now connected ✅");
-        // AppLogger here
-      }
-    } catch (error) {
-      console.error(error);
-      console.log("Db connection fail ❌");
-    }
+    await this.ping();
+  }
+
+  async close() {
+    await this.pg.end();
   }
 }
