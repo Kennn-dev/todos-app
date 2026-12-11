@@ -1,3 +1,5 @@
+import type { Tag } from "../tag/tag.entities.ts";
+
 // db row
 export class Task {
   id: string;
@@ -6,6 +8,8 @@ export class Task {
   completed: boolean;
   created_date: Date | null;
   end_date: Date | null;
+  // json_agg of joined tags; only present on SELECT_TASKS queries
+  tags?: Tag[];
 
   private constructor(
     id: string,

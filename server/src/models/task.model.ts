@@ -2,20 +2,21 @@ import { randomUUID } from "node:crypto";
 
 import type { TaskInput } from "../dtos/task/input.dto.ts";
 import { ValidationError } from "../errors/validation.error.ts";
+import { TagModel } from "./tag.model.ts";
 
 export interface TaskProps {
   id: string | null;
   title: string | null;
   content: string | null;
   completed: boolean;
-  tags: any[];
+  tags: TagModel[];
   createdDate: Date | null;
   endDate: Date | null;
 }
 
 interface ValidateTaskProps extends Pick<
   TaskProps,
-  "title" | "content" | "createdDate" | "endDate" | "tags"
+  "title" | "content" | "createdDate" | "endDate"
 > {}
 
 const DEFAULT_VALUE: TaskProps = {
@@ -36,11 +37,16 @@ export class TaskModel {
 
   static create(input: TaskInput): TaskModel {
     const validInput = TaskModel.validate(input);
+
     const task = new TaskModel({
       ...validInput,
       id: randomUUID(),
       completed: false,
+      tags: [],
     });
+    // New tags get a fresh id here; the repository keeps the stored id
+    // for any name that already exists.
+    input.tagNames.forEach((tag) => task.addTagToTask(TagModel.create(tag.name)));
     return task;
   }
 
@@ -75,6 +81,15 @@ export class TaskModel {
     return { ...this.props, tags: [...this.props.tags] };
   }
 
+  // A tag's identity in a task is its name (unique in the tags table),
+  // not the object reference.
+  addTagToTask(tag: TagModel): void {
+    if (this.props.tags.some((t) => t.name === tag.name)) {
+      return;
+    }
+    this.props = { ...this.props, tags: [...this.props.tags, tag] };
+  }
+
   private static validate(input: TaskInput): ValidateTaskProps {
     if (typeof input.title !== "string" || input.title.trim() === "") {
       throw new ValidationError("Title is required");
@@ -85,15 +100,9 @@ export class TaskModel {
       throw new ValidationError("End date must be after created date");
     }
 
-    // const tags: TagProps[] = [];
-    // input.tagNames.forEach((name) => {
-    //   tags.push(TagModel.create(name.trim()).toProps());
-    // });
-
     return {
       title: input.title.trim(),
       content: input.content ?? null,
-      tags: [],
       createdDate,
       endDate,
     };

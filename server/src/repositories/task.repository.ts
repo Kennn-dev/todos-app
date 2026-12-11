@@ -6,3 +6,5 @@ export interface TaskRepository {
   // delete(id: string): Promise<boolean>;
   save(data: TaskModel): Promise<TaskModel>;
 }
+
+// mail

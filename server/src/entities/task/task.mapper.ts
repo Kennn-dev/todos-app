@@ -1,4 +1,5 @@
 import { TaskModel } from "../../models/task.model.ts";
+import { TagMapper } from "../tag/tag.mapper.ts";
 import { Task } from "./task.entities.ts";
 
 export class TaskMapper {
@@ -11,7 +12,7 @@ export class TaskMapper {
       createdDate: taskEntity.created_date,
       endDate: taskEntity.end_date,
       completed: taskEntity.completed,
-      tags: [], // TODO
+      tags: (taskEntity.tags ?? []).map(TagMapper.toDomain),
     });
     return dm;
   }

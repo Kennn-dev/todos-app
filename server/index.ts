@@ -27,3 +27,6 @@ try {
   await app.close();
   process.exit(1);
 }
+// [] domain model
+// [] behavior system
+// [] i/o ( swap )  // technical impl

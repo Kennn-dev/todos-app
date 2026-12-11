@@ -10,7 +10,7 @@ export const SELECT_TASKS = `
 	LEFT JOIN tags g ON g.id = tt.tag_id
 `;
 
-export const FIND_ALL = `
+export const FIND_ALL_TASKS = `
 	${SELECT_TASKS}
 	WHERE ($1::text IS NULL OR t.title ILIKE '%' || $1 || '%')
 		AND ($2::boolean IS NULL OR t.completed = $2)
@@ -20,7 +20,7 @@ export const FIND_ALL = `
 	ORDER BY t.created_date DESC, t.id
 `;
 
-export const FIND_BY_ID = `${SELECT_TASKS} WHERE t.id = $1 GROUP BY t.id`;
+export const FIND_TASK_BY_ID = `${SELECT_TASKS} WHERE t.id = $1 GROUP BY t.id`;
 
 export const INSERT_TASK = `
 	INSERT INTO tasks (id, title, content, completed, created_date, end_date)
@@ -40,9 +40,12 @@ export const DELETE_TASK = `DELETE FROM tasks WHERE id = $1`;
 
 export const DELETE_TASK_TAGS = `DELETE FROM task_tags WHERE task_id = $1`;
 
+// Insert tags by (id, name). A name that already exists keeps its stored id;
+// the no-op DO UPDATE makes RETURNING include those existing rows too.
+// Names must be unique within one call.
 export const UPSERT_TAGS = `
 	INSERT INTO tags (id, name)
-	SELECT gen_random_uuid(), name FROM (SELECT DISTINCT unnest($1::text[]) AS name) n
+	SELECT * FROM unnest($1::uuid[], $2::text[])
 	ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
 	RETURNING id, name
 `;
